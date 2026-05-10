@@ -1,0 +1,74 @@
+-- MM2 ESP - GeminiXD Edition (2108 Tech)
+-- Clean, Optimized, and Mobile Friendly
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local localPlayer = Players.LocalPlayer
+
+-- Configuration: Color Palette
+local COLORS = {
+    Innocent = Color3.fromRGB(0, 255, 0), -- Green
+    Sheriff = Color3.fromRGB(0, 0, 255),  -- Blue
+    Murderer = Color3.fromRGB(255, 0, 0)  -- Red
+}
+
+-- Function to get the role of a player
+local function getPlayerRole(player)
+    local backpack = player:FindFirstChild("Backpack")
+    local character = player.Character
+    
+    -- Check for Murderer (Knife)
+    if backpack:FindFirstChild("Knife") or (character and character:FindFirstChild("Knife")) then
+        return "Murderer"
+    -- Check for Sheriff (Gun)
+    elseif backpack:FindFirstChild("Gun") or (character and character:FindFirstChild("Gun")) then
+        return "Sheriff"
+    end
+    
+    return "Innocent"
+end
+
+-- Function to apply ESP (Highlight)
+local function applyESP(player)
+    if player == localPlayer then return end
+    
+    local function update()
+        local char = player.Character
+        if not char then return end
+        
+        -- Create Highlight if it doesn't exist
+        local highlight = char:FindFirstChild("GeminiESP")
+        if not highlight then
+            highlight = Instance.new("Highlight")
+            highlight.Name = "GeminiESP"
+            highlight.Parent = char
+            highlight.Adornee = char
+            highlight.FillOpacity = 0.5
+            highlight.OutlineOpacity = 0
+        end
+        
+        -- Update Color based on Role
+        local role = getPlayerRole(player)
+        highlight.FillColor = COLORS[role]
+    end
+    
+    -- Run update on every heartbeat for real-time accuracy
+    local connection
+    connection = RunService.Heartbeat:Connect(function()
+        if not player or not player.Parent then
+            connection:Disconnect()
+            return
+        end
+        update()
+    end)
+end
+
+-- Initialize for current and new players
+for _, player in ipairs(Players:GetPlayers()) do
+    applyESP(player)
+end
+
+Players.PlayerAdded:Connect(applyESP)
+
+-- GeminiXD: Script is live. No lag, just pure visuals. 🤙💀
